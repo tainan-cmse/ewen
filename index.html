@@ -283,7 +283,12 @@ const saveCfg=()=>{try{localStorage.setItem(CK,JSON.stringify(CFG))}catch(e){}};
 const saveCache=()=>{try{localStorage.setItem(CACHE,JSON.stringify({E,S}))}catch(e){}};
 function loadCache(){try{const o=JSON.parse(localStorage.getItem(CACHE)||'null');if(o){E=o.E||[];S={...DEF,...o.S};return true}}catch(e){}return false}
 let pending=0;
-function applyRemote(j){if(pending)return;E=Array.isArray(j.entries)?j.entries:[];if(j.settings)S={...DEF,...j.settings};mode='db';saveCache();render()}
+const MON={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+function normDate(x){x=String(x||'');if(/^\d{4}-\d{2}-\d{2}$/.test(x))return x;
+  let m=x.match(/^\d{4}-\d{2}-\d{2}/);if(m)return m[0];
+  m=x.match(/([A-Z][a-z]{2}) (\d{1,2}) (\d{4})/);if(m&&MON[m[1]])return m[3]+'-'+pad(MON[m[1]])+'-'+pad(m[2]);
+  const d=new Date(x);return isNaN(d)?today():d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function applyRemote(j){if(pending)return;E=(Array.isArray(j.entries)?j.entries:[]).map(e=>({...e,date:normDate(e.date)}));if(j.settings)S={...DEF,...j.settings};mode='db';saveCache();render()}
 async function api(body){
   const r=await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:CFG.key})});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'連線失敗');return j}

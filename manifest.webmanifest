@@ -1,0 +1,9 @@
+{
+  "name": "帳本",
+  "short_name": "帳本",
+  "start_url": "./#ledger",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#121212",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
